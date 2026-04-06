@@ -1,39 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
 import HalideLanding from './components/HalideLanding'
+import { IconMark, Wordmark, TextureMark } from './components/Brand'
 import { SplineSection } from './components/SplineSection'
-import { TestimonialsSection } from './components/ui/testimonials-section'
 
 // ── Nav ──────────────────────────────────────────────────────────────────────
 function Nav() {
-  const [onDark, setOnDark] = useState(true)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const services = document.getElementById('services')
-      if (!services) return
-      const rect = services.getBoundingClientRect()
-      setOnDark(rect.top > 80)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const textColor = onDark ? 'text-white' : 'text-[#1a1916]'
-  const linkColor = onDark ? 'text-white/70 hover:text-white' : 'text-[#8b8986] hover:text-[#1a1916]'
-  const pillBorder = onDark ? 'border-white/40 text-white hover:border-white' : 'border-[#1a1916]/40 text-[#1a1916] hover:border-[#1a1916]'
-
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-[200] flex justify-between items-center px-12 py-6 transition-colors duration-500`}>
-      <a href="#" className={`font-sans font-medium text-[0.65rem] tracking-widest uppercase transition-colors duration-500 ${textColor}`}>Jaebaesmarketing</a>
+    <nav className="fixed top-0 left-0 right-0 z-[200] flex justify-between items-center px-12 py-6">
+      <a href="#" className="flex items-center gap-3">
+        <IconMark size={32} dark={false} />
+        <Wordmark width={160} light={true} />
+      </a>
       <ul className="flex items-center gap-10 list-none">
         <li>
-          <a href="#services" className={`text-xs tracking-widest uppercase font-sans transition-colors duration-300 flex items-center gap-2 ${linkColor}`}>
+          <a href="#services" className="text-xs tracking-widest uppercase font-sans text-white/70 hover:text-white transition-colors duration-300 flex items-center gap-2">
             Services
-            <span className={`w-1.5 h-1.5 rounded-full border transition-colors duration-300 ${onDark ? 'border-white/50' : 'border-[#1a1916]/40'}`} />
+            <span className="w-1.5 h-1.5 rounded-full border border-white/50" />
           </a>
         </li>
         <li>
-          <a href="#apply" className={`text-xs tracking-widest uppercase font-sans border rounded-full px-4 py-1.5 transition-colors duration-300 ${pillBorder}`}>
+          <a href="#apply" className="text-xs tracking-widest uppercase font-sans border border-white/40 text-white hover:border-white rounded-full px-4 py-1.5 transition-colors duration-300">
             Apply Now
           </a>
         </li>
@@ -51,161 +38,69 @@ const services = [
 ]
 
 function ServicesSection() {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '-15%' })
   return (
-    <section id="services" className="bg-[#F0EBE3] px-20 py-28" style={{ borderTop: '1px solid rgba(0,0,0,0.08)' }}>
-      <p className="text-[0.65rem] tracking-[0.18em] uppercase text-[#8b8986] mb-4 font-sans">Services</p>
-      <h2 className="font-serif font-light text-[#1a1916] mb-16" style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)', lineHeight: 1 }}>
+    <motion.section
+      ref={ref}
+      id="services"
+      className="bg-[#141414] px-20 py-28"
+      style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <p className="text-[0.65rem] tracking-[0.18em] uppercase text-white/25 mb-4 font-sans">Services</p>
+      <h2 className="font-sans font-black italic text-white mb-16" style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)', lineHeight: 1 }}>
         What we bring<br />to the table.
       </h2>
-      <div className="grid grid-cols-2" style={{ borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+      <div className="grid grid-cols-2" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
         {services.map((s, i) => (
           <div
             key={s.num}
             className="py-10 grid gap-8"
             style={{
               gridTemplateColumns: 'auto 1fr',
-              borderBottom: '1px solid rgba(0,0,0,0.1)',
-              borderRight: i % 2 === 0 ? '1px solid rgba(0,0,0,0.1)' : 'none',
+              borderBottom: '1px solid rgba(255,255,255,0.08)',
+              borderRight: i % 2 === 0 ? '1px solid rgba(255,255,255,0.08)' : 'none',
               paddingRight: i % 2 === 0 ? '4rem' : '0',
               paddingLeft: i % 2 !== 0 ? '4rem' : '0',
             }}
           >
-            <span className="text-[#F1B497] text-xs tracking-widest pt-1 font-sans">{s.num}</span>
+            <span className="text-white/20 text-xs tracking-widest pt-1 font-sans">{s.num}</span>
             <div>
-              <h3 className="font-serif font-normal text-[#1a1916] mb-3" style={{ fontSize: '1.8rem' }}>{s.title}</h3>
-              <p className="text-[#8b8986] text-sm leading-relaxed font-sans">{s.desc}</p>
+              <h3 className="font-sans font-bold text-white mb-3" style={{ fontSize: '1.5rem' }}>{s.title}</h3>
+              <p className="text-white/40 text-sm leading-relaxed font-sans">{s.desc}</p>
             </div>
           </div>
         ))}
       </div>
-    </section>
+    </motion.section>
   )
 }
 
 // ── Apply ─────────────────────────────────────────────────────────────────────
-const SERVICE_OPTIONS = [
-  { value: 'website', label: 'Custom Website', desc: 'A site built to convert visitors into leads.' },
-  { value: 'ads', label: 'Ads Management', desc: 'Meta campaigns that keep your pipeline full.' },
-  { value: 'full', label: 'Full Service', desc: 'Website + ads + creatives. The whole package.' },
-]
-
 function ApplySection() {
-  const [submitted, setSubmitted] = useState(false)
-  const [selected, setSelected] = useState('')
-
   return (
-    <section id="apply" className="grid" style={{ gridTemplateColumns: '1fr 1fr', minHeight: '100vh' }}>
-      {/* Dark left panel — testimonials */}
-      <div className="bg-[#0e0d09] relative overflow-hidden">
-        <TestimonialsSection />
+    <section id="apply" className="bg-[#141414] px-20 py-24" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+      <p className="text-[0.65rem] tracking-[0.18em] uppercase text-white/25 mb-4 font-sans">Book a Call</p>
+      <h2 className="font-sans font-black italic text-white mb-12" style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', lineHeight: 1 }}>
+        Let's talk.
+      </h2>
+      <div
+        className="rounded-sm overflow-hidden mx-auto"
+        style={{ border: '1px solid rgba(255,255,255,0.08)', maxWidth: '900px' }}
+      >
+        <iframe
+          src="https://calendly.com/jaebaesmarketing?hide_gdpr_banner=1&background_color=141414&text_color=ffffff&primary_color=e11d48"
+          style={{ border: 0, width: '100%', height: 700, display: 'block' }}
+          title="Book a call with Jaebae"
+        />
       </div>
-
-      {/* Cream right panel */}
-      <div className="bg-[#F0EBE3] px-16 py-20 flex flex-col justify-center overflow-y-auto">
-        <h2 className="font-serif font-light text-[#1a1916] mb-2" style={{ fontSize: 'clamp(2.5rem, 4vw, 5rem)', lineHeight: 1 }}>
-          Get in touch.
-        </h2>
-        <p className="text-[#8b8986] text-sm mb-10 leading-relaxed font-sans">
-          Choose a service, fill out your info, and book a call — I'll confirm within 24 hours.
-        </p>
-
-        {submitted ? (
-          <div className="py-12">
-            <h3 className="font-serif font-light text-[#1a1916] mb-3" style={{ fontSize: '2.5rem' }}>Application received.</h3>
-            <p className="text-[#8b8986] text-sm font-sans">Check your email for the calendar invite. Talk soon.</p>
-          </div>
-        ) : (
-          <form className="flex flex-col gap-8" onSubmit={(e) => { e.preventDefault(); setSubmitted(true) }}>
-
-            {/* Service selection */}
-            <div>
-              <p className="text-[0.65rem] tracking-[0.14em] uppercase text-[#8b8986] font-sans mb-4">Select a Service</p>
-              <div className="flex flex-col gap-3">
-                {SERVICE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setSelected(opt.value)}
-                    className="text-left border transition-all duration-200 px-5 py-4 rounded-sm"
-                    style={{
-                      borderColor: selected === opt.value ? '#1a1916' : 'rgba(0,0,0,0.15)',
-                      background: selected === opt.value ? '#1a1916' : 'transparent',
-                    }}
-                  >
-                    <span
-                      className="block font-sans font-medium text-sm mb-0.5"
-                      style={{ color: selected === opt.value ? '#F1B497' : '#1a1916' }}
-                    >
-                      {opt.label}
-                    </span>
-                    <span
-                      className="block font-sans text-xs"
-                      style={{ color: selected === opt.value ? 'rgba(255,255,255,0.5)' : '#8b8986' }}
-                    >
-                      {opt.desc}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {/* Hidden input so form validation can catch it */}
-              <input type="hidden" name="service" value={selected} required />
-            </div>
-
-            {/* Contact fields */}
-            <div className="flex flex-col gap-5">
-              <Field label="Full Name" id="name" placeholder="John Smith" />
-              <Field label="Email" id="email" type="email" placeholder="john@business.com" />
-              <Field label="Phone Number" id="phone" type="tel" placeholder="(555) 000-0000" />
-            </div>
-
-            {/* Google Calendar booking */}
-            <div>
-              <p className="text-[0.65rem] tracking-[0.14em] uppercase text-[#8b8986] font-sans mb-4">Book a Call</p>
-              <div
-                className="rounded-sm overflow-hidden"
-                style={{ border: '1px solid rgba(0,0,0,0.15)' }}
-              >
-                {/* Replace jaebaesmarketing below with your actual Calendly username.
-                    e.g. if your link is calendly.com/jaebae → use "jaebae" */}
-                <iframe
-                  src="https://calendly.com/jaebaesmarketing?hide_gdpr_banner=1&background_color=F0EBE3&text_color=1a1916&primary_color=F1B497"
-                  style={{ border: 0, width: '100%', height: 500 }}
-                  title="Book a call with Jaebae"
-                />
-              </div>
-              <p className="text-[0.7rem] text-[#8b8986] font-sans mt-2">
-                Pick a time that works for you — 15 min intro call.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <button
-                type="submit"
-                className="self-start bg-[#F1B497] text-[#1a1916] text-xs tracking-widest uppercase font-sans font-medium px-8 py-3 rounded-full hover:opacity-80 transition-opacity"
-              >
-                Submit Application
-              </button>
-              <p className="text-[0.7rem] text-[#8b8986] font-sans">No spam, ever. I personally review every application.</p>
-            </div>
-          </form>
-        )}
-      </div>
+      <p className="text-center text-white/20 font-sans text-[0.58rem] tracking-widest uppercase mt-6">
+        15 min — no commitment
+      </p>
     </section>
-  )
-}
-
-function Field({ label, id, type = 'text', placeholder }: { label: string; id: string; type?: string; placeholder: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[0.65rem] tracking-[0.14em] uppercase text-[#8b8986] font-sans">{label}</label>
-      <input
-        id={id}
-        type={type}
-        required
-        placeholder={placeholder}
-        className="bg-transparent border-0 border-b border-[#1a1916]/20 py-2.5 text-[#1a1916] font-sans text-sm focus:outline-none focus:border-[#1a1916] placeholder-[#1a1916]/25"
-      />
-    </div>
   )
 }
 
@@ -237,8 +132,8 @@ function Footer() {
   ]
 
   return (
-    <footer className="bg-[#0a0a0a] border-t border-white/[0.06] px-20 py-8 flex justify-between items-center">
-      <span className="font-sans font-medium text-xs tracking-widest text-white/60 uppercase">Jaebae's Marketing</span>
+    <footer className="bg-[#0d0d0d] border-t border-white/[0.07] px-20 py-8 flex justify-between items-center">
+      <TextureMark size={56} />
       <div className="flex gap-6 items-center">
         {['Services', 'Apply'].map(l => (
           <a key={l} href={`#${l.toLowerCase()}`} className="text-white/40 text-xs tracking-widest uppercase font-sans hover:text-white transition-colors">{l}</a>
@@ -252,7 +147,7 @@ function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={s.label}
-            className="text-white/40 hover:text-[#F1B497] transition-colors"
+            className="text-white/40 hover:text-[#e11d48] transition-colors"
           >
             {s.icon}
           </a>

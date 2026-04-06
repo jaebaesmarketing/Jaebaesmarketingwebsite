@@ -1,249 +1,132 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { motion, useMotionValue, useSpring } from 'framer-motion'
 
-const HalideLanding: React.FC = () => {
-  const canvasRef = useRef<HTMLDivElement>(null)
+export default function HalideLanding() {
+  const [mounted, setMounted] = useState(false)
+
+
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const bgX = useSpring(rawX, { stiffness: 30, damping: 18 })
+  const bgY = useSpring(rawY, { stiffness: 30, damping: 18 })
+  const fgX = useSpring(rawX, { stiffness: 80, damping: 22 })
+  const fgY = useSpring(rawY, { stiffness: 80, damping: 22 })
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const x = (window.innerWidth / 2 - e.pageX) / 30
-      const y = (window.innerHeight / 2 - e.pageY) / 30
-      canvas.style.transform = `rotateX(${55 + y / 2}deg) rotateZ(${-25 + x / 2}deg)`
+    setMounted(true)
+    const handleMove = (e: MouseEvent) => {
+      const cx = window.innerWidth / 2
+      const cy = window.innerHeight / 2
+      rawX.set(((e.clientX - cx) / cx) * 24)
+      rawY.set(((e.clientY - cy) / cy) * 14)
     }
-
-    canvas.style.opacity = '0'
-    canvas.style.transform = 'rotateX(90deg) rotateZ(0deg) scale(0.8)'
-
-    const timeout = setTimeout(() => {
-      canvas.style.transition = 'all 2.5s cubic-bezier(0.16, 1, 0.3, 1)'
-      canvas.style.opacity = '1'
-      canvas.style.transform = 'rotateX(55deg) rotateZ(-25deg) scale(1)'
-    }, 300)
-
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      clearTimeout(timeout)
-    }
+    window.addEventListener('mousemove', handleMove)
+    return () => window.removeEventListener('mousemove', handleMove)
   }, [])
+
 
   return (
     <>
-      <style>{`
-        :root {
-          --bg: #0a0a0a;
-          --silver: #e0e0e0;
-          --accent: #F1B497;
-          --grain-opacity: 0.12;
-        }
-        .halide-body {
-          background-color: var(--bg);
-          color: var(--silver);
-          font-family: 'Syncopate', sans-serif;
-          overflow: hidden;
-          height: 100vh;
-          width: 100vw;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-        }
-        .halide-grain {
-          position: absolute;
-          top: 0; left: 0; width: 100%; height: 100%;
-          pointer-events: none;
-          z-index: 100;
-          opacity: var(--grain-opacity);
-        }
-        .viewport {
-          perspective: 2000px;
-          width: 100vw; height: 100vh;
-          display: flex; align-items: center; justify-content: center;
-          overflow: hidden;
-          position: absolute;
-          inset: 0;
-        }
-        .canvas-3d {
-          position: relative;
-          width: 500px; height: 500px;
-          transform-style: preserve-3d;
-          transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        /* Rotating logo platform */
-        .logo-platform {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transform-style: preserve-3d;
-        }
-        .logo-ring {
-          width: 320px;
-          height: 320px;
-          border: 1px solid rgba(241, 180, 151, 0.3);
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-          animation: spinY 12s linear infinite;
-          transform-style: preserve-3d;
-        }
-        .logo-ring::before {
-          content: '';
-          position: absolute;
-          inset: 12px;
-          border: 1px solid rgba(224, 224, 224, 0.08);
-          border-radius: 50%;
-        }
-        .logo-ring::after {
-          content: '';
-          position: absolute;
-          inset: -30px;
-          border: 1px solid rgba(241, 180, 151, 0.08);
-          border-radius: 50%;
-        }
-        .logo-letters {
-          font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 2.8rem;
-          font-weight: 300;
-          color: rgba(224, 224, 224, 0.9);
-          letter-spacing: 0.08em;
-          line-height: 1;
-          text-transform: uppercase;
-          white-space: nowrap;
-          /* Counter-rotate so text stays readable */
-          animation: spinYReverse 12s linear infinite;
-          text-shadow: 0 0 60px rgba(241, 180, 151, 0.2);
-        }
-        /* Orbit dots */
-        .orbit-dot {
-          position: absolute;
-          width: 5px;
-          height: 5px;
-          background: var(--accent);
-          border-radius: 50%;
-          animation: orbitDot 12s linear infinite;
-        }
-        .orbit-dot:nth-child(2) { animation-delay: -6s; }
-        @keyframes spinY {
-          from { transform: rotateY(0deg); }
-          to   { transform: rotateY(360deg); }
-        }
-        @keyframes spinYReverse {
-          from { transform: rotateY(0deg); }
-          to   { transform: rotateY(-360deg); }
-        }
-        @keyframes orbitDot {
-          from { transform: rotate(0deg) translateX(160px) rotate(0deg); }
-          to   { transform: rotate(360deg) translateX(160px) rotate(-360deg); }
-        }
-        /* Contour rings in 3D space */
-        .contour-ring {
-          position: absolute;
-          border-radius: 50%;
-          border: 1px solid rgba(255,255,255,0.04);
-          transform: translateZ(0px);
-        }
-        .interface-grid {
-          position: absolute;
-          inset: 0;
-          padding: 3rem 3.5rem;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          grid-template-rows: auto 1fr auto;
-          z-index: 10;
-          pointer-events: none;
-        }
-        .hero-title {
-          grid-column: 1 / -1;
-          align-self: center;
-          font-size: clamp(3rem, 10vw, 9.5rem);
-          line-height: 0.85;
-          letter-spacing: -0.04em;
-          mix-blend-mode: difference;
-          color: #fff;
-        }
-        .cta-button {
-          pointer-events: auto;
-          background: var(--accent);
-          color: #0a0a0a;
-          padding: 0.85rem 2rem;
-          text-decoration: none;
-          font-weight: 700;
-          font-size: 0.7rem;
-          letter-spacing: 0.12em;
-          clip-path: polygon(0 0, 100% 0, 100% 70%, 90% 100%, 0 100%);
-          transition: all 0.3s;
-          display: inline-block;
-        }
-        .cta-button:hover { background: #fff; transform: translateY(-5px); }
-        .scroll-hint {
-          position: absolute;
-          bottom: 2rem; left: 50%;
-          width: 1px; height: 60px;
-          background: linear-gradient(to bottom, rgba(224,224,224,0.6), transparent);
-          animation: flow 2s infinite ease-in-out;
-          z-index: 20;
-        }
-        @keyframes flow {
-          0%, 100% { transform: scaleY(0); transform-origin: top; }
-          50% { transform: scaleY(1); transform-origin: top; }
-          51% { transform: scaleY(1); transform-origin: bottom; }
-        }
-      `}</style>
+      <section
+        className="relative w-full overflow-hidden flex flex-col items-center justify-center"
+        style={{ height: '100vh', background: '#111111' }}
+      >
+        {/* Grain */}
+        <div
+          className="absolute inset-0 pointer-events-none z-10 opacity-[0.045]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+            backgroundSize: '128px',
+          }}
+        />
 
-      <div className="halide-body">
-        <svg style={{ position: 'absolute', width: 0, height: 0 }}>
-          <filter id="grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-        </svg>
-        <div className="halide-grain" style={{ filter: 'url(#grain)' }} />
+        {/* BG — ጄ circle, centered transparent background */}
+        {mounted && (
+          <motion.div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+            style={{ translateX: bgX, translateY: bgY }}
+          >
+            <svg width="720" height="720" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="87" fill="rgba(255,255,255,0.03)" />
+              <circle cx="90" cy="90" r="87" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" />
+              <text
+                x="90" y="130"
+                textAnchor="middle"
+                fontFamily="serif"
+                fontSize="124"
+                fontWeight="bold"
+                fill="rgba(255,255,255,0.13)"
+              >ጄ</text>
+            </svg>
+          </motion.div>
+        )}
 
-        <div className="interface-grid">
-          <div style={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: '0.1em' }}>JAEBAESMARKETING</div>
-          <div style={{ textAlign: 'right', fontFamily: 'monospace', color: 'var(--accent)', fontSize: '0.65rem', lineHeight: 1.8 }}>
-            <div>BRAND SCALING AGENCY</div>
-            <div>META ADS / WEB BUILDS</div>
-          </div>
+        {/* Foreground — centered text + CTA */}
+        <motion.div
+          className="relative z-20 flex flex-col items-center text-center px-6 w-full max-w-5xl"
+          style={mounted ? { translateX: fgX, translateY: fgY } : {}}
+        >
+          <motion.p
+            className="text-white/30 font-sans text-[0.58rem] tracking-[0.35em] uppercase mb-10"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.8 }}
+          >
+            Brand Scaling Agency — Oceanside, CA
+          </motion.p>
 
-          <h1 className="hero-title">SCALE<br />YOUR<br />BRAND.</h1>
+          <motion.h1
+            className="font-sans font-black italic"
+            style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', lineHeight: 1, letterSpacing: '-0.02em', color: 'rgba(255,255,255,0.55)' }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+          >
+            Grow your business.
+          </motion.h1>
 
-          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: 'rgba(224,224,224,0.5)', lineHeight: 1.8 }}>
-              <p>[ EST. 2024 ]</p>
-              <p>HIGH-CONVERTING ADS & WEBSITES</p>
-            </div>
-            <a href="#apply" className="cta-button">APPLY NOW</a>
-          </div>
-        </div>
+          <motion.div
+            className="mt-12 flex flex-col items-center gap-3"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.65, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <motion.button
+              onClick={() => window.open('https://calendar.app.google/H3dCJBfMqTZpj8YcA', '_blank')}
+              className="relative group overflow-hidden font-sans font-black text-[0.75rem] tracking-[0.25em] uppercase px-14 py-5 rounded-full"
+              style={{ background: 'white', color: '#111111' }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <span
+                className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{ background: '#e11d48' }}
+              />
+              <span className="relative z-10 group-hover:text-white transition-colors duration-300">
+                Book a Free Call →
+              </span>
+            </motion.button>
+            <p className="text-white/25 font-sans text-[0.58rem] tracking-widest uppercase">
+              15 min — no commitment
+            </p>
+          </motion.div>
+        </motion.div>
 
-        <div className="viewport">
-          <div className="canvas-3d" ref={canvasRef}>
-            {/* Contour background rings */}
-            <div className="contour-ring" style={{ width: 480, height: 480, top: 10, left: 10 }} />
-            <div className="contour-ring" style={{ width: 420, height: 420, top: 40, left: 40, borderColor: 'rgba(255,255,255,0.02)' }} />
+        {/* Scroll indicator */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          transition={{ delay: 1.2, duration: 0.8 }}
+        >
+          <motion.div
+            className="w-px bg-white/20"
+            style={{ height: 44 }}
+            animate={{ scaleY: [0.2, 1, 0.2], opacity: [0.1, 0.35, 0.1] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <span className="text-white/15 font-sans text-[0.5rem] tracking-[0.35em] uppercase mt-1">Scroll</span>
+        </motion.div>
+      </section>
 
-            {/* Rotating logo */}
-            <div className="logo-platform">
-              <div className="logo-ring">
-                <div className="orbit-dot" />
-                <div className="orbit-dot" />
-                <span className="logo-letters">Jaebaesmarketing</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="scroll-hint" />
-      </div>
     </>
   )
 }
-
-export default HalideLanding
